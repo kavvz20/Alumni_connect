@@ -279,6 +279,11 @@ export const AdminCenterView = ({ currentUser }) => {
       const batchIdx = headers.indexOf("batch") !== -1 ? headers.indexOf("batch") : headers.indexOf("graduationyear");
       const branchIdx = headers.indexOf("branch") !== -1 ? headers.indexOf("branch") : headers.indexOf("department");
       const degreeIdx = headers.indexOf("degree");
+      const firstOf = (...names) => names.map((n) => headers.indexOf(n)).find((i) => i !== -1) ?? -1;
+      const companyIdx = firstOf("currentcompany", "company");
+      const positionIdx = firstOf("currentrole", "position", "title", "jobtitle");
+      const industryIdx = firstOf("industry");
+      const bioIdx = firstOf("bio");
 
       if (nameIdx === -1 || emailIdx === -1) {
         setCsvError("CSV header must contain at least 'name' and 'email' columns.");
@@ -303,6 +308,10 @@ export const AdminCenterView = ({ currentUser }) => {
             batch: batchIdx !== -1 && parts[batchIdx] ? parts[batchIdx] : undefined,
             branch: branchIdx !== -1 && parts[branchIdx] ? parts[branchIdx] : undefined,
             degree: degreeIdx !== -1 && parts[degreeIdx] ? parts[degreeIdx] : undefined,
+            currentCompany: companyIdx !== -1 && parts[companyIdx] ? parts[companyIdx] : undefined,
+            currentRole: positionIdx !== -1 && parts[positionIdx] ? parts[positionIdx] : undefined,
+            industry: industryIdx !== -1 && parts[industryIdx] ? parts[industryIdx] : undefined,
+            bio: bioIdx !== -1 && parts[bioIdx] ? parts[bioIdx] : undefined,
           });
         }
       }
