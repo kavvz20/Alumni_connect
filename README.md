@@ -171,7 +171,7 @@ PORT=8000
 MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/alumni_connect?retryWrites=true&w=majority
 CORS_ORIGIN=http://localhost:5173
 
-ADMIN_EMAIL=your.admin@gmail.com        # the ONLY account with admin rights
+ADMIN_EMAIL=your.admin@gmail.com        # the ONLY accounts with admin rights (comma-separated for several)
 JWT_SECRET=<long random string>         # signs session tokens
 ALLOWED_STUDENT_DOMAIN=thapar.edu       # students may sign up (with Google) only with this domain
 FIREBASE_PROJECT_ID=<firebase project id>  # verifies Google sign-in tokens
@@ -219,7 +219,7 @@ Without the keys, nothing changes.
 
 #### How sign-in works
 - Everyone can use **Continue with Google** or **email + password**. Both log into the same account (matched by email), and the backend issues one session token (`Authorization: Bearer …`).
-- **Admin** access is granted only to `ADMIN_EMAIL`, checked on the server. Selecting "Admin" on the login page grants nothing by itself.
+- **Admin** access is granted only to the email(s) in `ADMIN_EMAIL` (comma-separated), checked on the server. Selecting "Admin" on the login page grants nothing by itself.
 - **New accounts are created only with Google** (or by the admin), so the email is always proven to belong to the user. There is no email + password sign-up; existing users can set a password on their profile and then use it to log in.
 - **Students** must be registered by the admin or use an `@thapar.edu` Google account. **Alumni** can sign up with Google and start as *Pending verification*, as do alumni added by the admin.
 

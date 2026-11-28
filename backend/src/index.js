@@ -12,7 +12,7 @@ dotenv.config({
 if (!process.env.ADMIN_EMAIL) {
   console.warn("⚠️  ADMIN_EMAIL is not set in backend/.env: nobody can sign in as admin. Set it and restart the server.");
 } else {
-  console.log(`Admin account: ${process.env.ADMIN_EMAIL.trim().toLowerCase()}`);
+  console.log(`Admin accounts: ${getAdminEmails().join(", ")}`);
 }
 if (!process.env.JWT_SECRET) {
   console.warn("⚠️  JWT_SECRET is not set: sessions will be lost whenever the server restarts.");
@@ -44,6 +44,7 @@ connectDB()
 
 /*
 import express from "express"
+import { getAdminEmails } from "./services/auth.service.js";
 const app = express()
 ( async () => {
     try {

@@ -120,7 +120,7 @@ export const seedDatabase = async () => {
     );
 
     // The admin account is the one configured in ADMIN_EMAIL (only that email gets admin rights).
-    const adminEmail = (process.env.ADMIN_EMAIL || "placement.cell@thapar.edu").trim().toLowerCase();
+    const adminEmail = (process.env.ADMIN_EMAIL || "placement.cell@thapar.edu").split(",")[0].trim().toLowerCase();
     const admin = await User.findOneAndUpdate(
       { email: adminEmail },
       {

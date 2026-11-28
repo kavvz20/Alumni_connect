@@ -28,11 +28,19 @@ export const getJwtSecret = () => {
 
 export const normalizeEmail = (email = "") => String(email).trim().toLowerCase();
 
-export const getAdminEmail = () => normalizeEmail(process.env.ADMIN_EMAIL || "");
+/** ADMIN_EMAIL may list several admins, separated by commas. */
+export const getAdminEmails = () =>
+  String(process.env.ADMIN_EMAIL || "")
+    .split(",")
+    .map((e) => normalizeEmail(e))
+    .filter(Boolean);
+
+/** The first listed admin (used by the seed / create-admin scripts). */
+export const getAdminEmail = () => getAdminEmails()[0] || "";
 
 export const isAdminEmail = (email) => {
-  const adminEmail = getAdminEmail();
-  return Boolean(adminEmail) && normalizeEmail(email) === adminEmail;
+  const target = normalizeEmail(email);
+  return Boolean(target) && getAdminEmails().includes(target);
 };
 
 /**

@@ -14,7 +14,7 @@ import connectDB from "./index.js";
 import { User } from "../models/index.js";
 
 const run = async () => {
-  const email = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const email = (process.env.ADMIN_EMAIL || "").split(",")[0].trim().toLowerCase();
   const password = process.argv[2] || "";
 
   if (!email) {

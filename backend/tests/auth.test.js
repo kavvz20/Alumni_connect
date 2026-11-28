@@ -19,6 +19,20 @@ describe("auth.service rules", () => {
     assert.equal(auth.isAdminEmail("someone.else@gmail.com"), false);
   });
 
+  it("ADMIN_EMAIL can list several admins separated by commas", () => {
+    const saved = process.env.ADMIN_EMAIL;
+    try {
+      process.env.ADMIN_EMAIL = "Owner.Admin@gmail.com, second.admin@thapar.edu ,";
+      assert.equal(auth.isAdminEmail("owner.admin@gmail.com"), true);
+      assert.equal(auth.isAdminEmail("SECOND.ADMIN@thapar.edu"), true);
+      assert.equal(auth.isAdminEmail("third@thapar.edu"), false);
+      assert.equal(auth.isAdminEmail(""), false);
+      assert.equal(auth.getAdminEmail(), "owner.admin@gmail.com");
+    } finally {
+      process.env.ADMIN_EMAIL = saved;
+    }
+  });
+
   it("admin rights come only from the admin email, on top of the account's own role", () => {
     assert.equal(auth.isAuthorizedAdmin({ role: "admin", email: "owner.admin@gmail.com" }), true);
     assert.equal(auth.isAuthorizedAdmin({ role: "admin", email: "intruder@gmail.com" }), false);
