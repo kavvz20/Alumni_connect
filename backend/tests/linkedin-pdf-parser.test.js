@@ -178,3 +178,70 @@ Diploma, Mechanical · (2012 - 2015)
   });
 });
 
+
+// Layouts seen in real LinkedIn exports (names below are made up).
+describe("LinkedIn PDF layouts: wrapped URLs, sidebar items, page markers", () => {
+  const withCertificates = `Contact
+www.linkedin.com/in/rohan-
+mehta-12345678 (LinkedIn)
+Top Skills
+Electrical Engineering
+Certifications
+Digital Transformation
+Custom Visualizations
+Rohan Mehta
+Principal at Example Consulting
+New Delhi, Delhi, India
+Summary
+Graduated in 2015.
+Experience
+Example Consulting
+Principal
+January 2026 - Present (11 months)
+Education
+Thapar Institute of Engineering & Technology
+Bachelor of Engineering (B.E.), Electrical and Electronics
+Engineering · (2011 - 2015)
+Page 4 of 4
+-- 4 of 4 --`;
+
+  const withAwards = `Contact
+www.linkedin.com/in/
+priyakapoor30 (LinkedIn)
+Top Skills
+HR Transformation
+Honors-Awards
+Merit Cum Means Scholarship,
+Thapar University
+Second Runner-up, Example Contest
+Priya Kapoor
+Assistant Vice President Human Resources at Example Co
+Gurgaon, Haryana, India
+Summary
+I work on talent management.
+Experience
+Example Co
+Manager
+August 2026 - Present (4 months)
+Education
+-- 1 of 2 --
+Thapar Institute of Engineering and Technology
+BE, Chemical · (1997 - 2001)`;
+
+  it("joins a LinkedIn URL that wraps onto the next line", () => {
+    assert.equal(parseLinkedInPdfText(withCertificates).linkedinUrl, "https://www.linkedin.com/in/rohan-mehta-12345678");
+    assert.equal(parseLinkedInPdfText(withAwards).linkedinUrl, "https://www.linkedin.com/in/priyakapoor30");
+  });
+
+  it("does not mistake certifications or awards for the name", () => {
+    assert.equal(parseLinkedInPdfText(withCertificates).name, "Rohan Mehta");
+    assert.equal(parseLinkedInPdfText(withAwards).name, "Priya Kapoor");
+  });
+
+  it("drops page markers and recognises 'Chemical' as Chemical Engineering", () => {
+    const edu = parseLinkedInPdfText(withAwards).education;
+    assert.equal(edu[0].institution, "Thapar Institute of Engineering and Technology");
+    assert.equal(parseLinkedInPdfText(withAwards).branch, "Chemical Engineering");
+    assert.ok(!parseLinkedInPdfText(withCertificates).education.some((e) => /of 4/.test(e.institution)));
+  });
+});

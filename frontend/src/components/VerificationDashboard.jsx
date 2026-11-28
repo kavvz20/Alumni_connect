@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { X, Search, RefreshCw, ExternalLink, ShieldCheck, XCircle, AlertTriangle, Trash2, FileText } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { X, Search, RefreshCw, ExternalLink, ShieldCheck, XCircle, AlertTriangle, Trash2, FileText, Upload } from "lucide-react";
 import { api } from "../services/api";
 import { Avatar } from "./Avatar";
 import { ScoreBadge, ChecksList } from "./AlumniProfileExtras";
@@ -48,6 +48,8 @@ const ReviewPanel = ({ userId, onClose, onDecided }) => {
   const [error, setError] = useState(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pdfMessage, setPdfMessage] = useState(null);
+  const pdfInputRef = useRef(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -78,6 +80,40 @@ const ReviewPanel = ({ userId, onClose, onDecided }) => {
       setError(err.message || "Could not save the decision.");
     } finally {
       setBusy(false);
+    }
+  };
+
+  // Admin attaches the alumnus's LinkedIn PDF: the server parses it, signs the result and stores it as evidence.
+  const attachPdf = async (file) => {
+    if (!file) return;
+    if (file.type && file.type !== "application/pdf") {
+      setError("Please choose a PDF file (LinkedIn → More → Save to PDF).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("That PDF is larger than 5 MB.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setPdfMessage(null);
+    try {
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Could not read the file."));
+        reader.readAsDataURL(file);
+      });
+      const parsed = await api.parseLinkedInPdf(base64);
+      if (!parsed.evidenceToken) throw new Error("The PDF could not be read as a LinkedIn profile.");
+      await api.updateUserProfile(userId, { evidenceToken: parsed.evidenceToken });
+      await load();
+      setPdfMessage(`LinkedIn PDF attached${parsed.data?.name ? ` (${parsed.data.name})` : ""}. The score has been recalculated.`);
+    } catch (err) {
+      setError(err.message || "Could not attach the PDF.");
+    } finally {
+      setBusy(false);
+      if (pdfInputRef.current) pdfInputRef.current.value = "";
     }
   };
 
@@ -179,7 +215,30 @@ const ReviewPanel = ({ userId, onClose, onDecided }) => {
                 </dl>
               </section>
               <section>
-                <h3 style={sectionTitle}>LinkedIn PDF (extracted)</h3>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                  <h3 style={sectionTitle}>LinkedIn PDF (extracted)</h3>
+                  <input
+                    ref={pdfInputRef}
+                    type="file"
+                    accept=".pdf,application/pdf"
+                    style={{ display: "none" }}
+                    onChange={(e) => attachPdf(e.target.files?.[0])}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    disabled={busy}
+                    onClick={() => pdfInputRef.current?.click()}
+                    title="Upload this alumnus's LinkedIn profile PDF (LinkedIn → More → Save to PDF)"
+                  >
+                    <Upload size={13} /> {ev ? "Replace PDF" : "Attach PDF"}
+                  </button>
+                </div>
+                {pdfMessage && (
+                  <div className="alert alert-success" role="status" style={{ margin: "0 0 8px", padding: "8px 12px", fontSize: "0.8rem" }}>
+                    {pdfMessage}
+                  </div>
+                )}
                 {ev ? (
                   <dl style={{ margin: 0, fontSize: "0.84rem", display: "grid", gridTemplateColumns: "auto 1fr", gap: "4px 10px" }}>
                     <dt style={{ color: "#78716c" }}>Name</dt><dd style={{ margin: 0 }}>{ev.fieldsFound?.includes("name") ? ex.name : "—"}</dd>

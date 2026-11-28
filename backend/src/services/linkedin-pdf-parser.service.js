@@ -4,7 +4,7 @@ import { isInstitutionName, matchDepartment } from "../config/institution.js";
 
 const SECTION_HEADER =
   /^(Contact|Top Skills|Languages|Certifications|Honors-Awards|Summary|Publications|Patents|Experience|Education|Projects|Volunteer Experience|Courses|Recommendations|Organizations)$/i;
-const PAGE_MARKER = /^Page \d+ of \d+$/i;
+const PAGE_MARKER = /^(?:Page \d+ of \d+|--\s*\d+\s+of\s+\d+\s*--)$/i;
 const INSTITUTION_HINT = /(universit|institut|college|school|academy|vidyalaya|\bIIT\b|\bNIT\b|\bIIIT\b|\bBITS\b)/i;
 const YEAR = /\b(?:19|20)\d{2}\b/g;
 
@@ -110,7 +110,7 @@ export function parseLinkedInPdfText(rawText = "") {
   const lines = rawText
     .split(/\r?\n/)
     .map((l) => l.trim())
-    .filter(Boolean);
+    .filter((l) => l && !PAGE_MARKER.test(l));
 
   let name = "";
   let currentCompany = "";
@@ -123,10 +123,12 @@ export function parseLinkedInPdfText(rawText = "") {
   const experienceList = [];
 
   // 1. LinkedIn URL Extraction (handles URL split across lines)
-  const urlMatch = rawText.match(/linkedin\.com\/in\/\s*([a-zA-Z0-9_\-%]+)/i);
+  const urlMatch = rawText.match(
+    /linkedin\.com\/in\/[ \t]*([a-zA-Z0-9_\-%]*)[ \t]*(?:\r?\n[ \t]*([a-zA-Z0-9_\-%]+)[ \t]*\(LinkedIn\))?/i
+  );
   if (urlMatch) {
-    const handle = urlMatch[1].trim();
-    linkedinUrl = `https://www.linkedin.com/in/${handle}`;
+    const handle = `${urlMatch[1] || ""}${urlMatch[2] || ""}`.trim();
+    if (handle) linkedinUrl = `https://www.linkedin.com/in/${handle}`;
   }
 
   // 2. Top Skills Extraction
@@ -221,7 +223,7 @@ export function parseLinkedInPdfText(rawText = "") {
 
       // Headline lines usually contain @, ||, |, or role keywords
       if (
-        /SWE|Engineer|Intern|Developer|Manager|Founder|Student|Analyst|Consultant|Director|Lead|Designer|Specialist|Officer|Thapar|Google|Microsoft|Amazon|Meta|Apple/i.test(line) ||
+        /SWE|Engineer|Intern|Developer|Manager|Founder|Student|Analyst|Consultant|Director|Lead|Designer|Specialist|Officer|President|Principal|Partner|Head|Generalist|Associate|Executive|Recruit|Talent|Human Resources|\bHR\b|\bat\b|years|Thapar|Google|Microsoft|Amazon|Meta|Apple/i.test(line) ||
         line.includes("@") ||
         line.includes("||") ||
         line.includes("|")
@@ -237,7 +239,27 @@ export function parseLinkedInPdfText(rawText = "") {
       }
     }
 
-    if (nameCandidate) {
+    // The name sits just above the headline, which sits above the location. Sidebar items
+    // (certifications, awards) can look like names, so prefer the line matching the LinkedIn handle.
+    const handleLetters = (linkedinUrl.split("/in/")[1] || "").toLowerCase().replace(/[^a-z]/g, "");
+    const looksLikeName = (l) =>
+      /^[A-Za-z][A-Za-z.'\- ]{1,60}$/.test(l) && l.split(/\s+/).length <= 5 && !/\b(at|and|of|for|the)\b/i.test(l);
+    const handleScore = (l) => {
+      const tokens = l.toLowerCase().split(/[\s.\-']+/).filter((t) => t.length >= 2);
+      if (!tokens.length || !handleLetters) return 0;
+      return tokens.filter((t) => handleLetters.includes(t)).length / tokens.length;
+    };
+    const windowStart = Math.max(0, mainAnchor - 10);
+    let best = null;
+    for (let i = mainAnchor - 2; i >= windowStart; i--) {
+      const l = lines[i];
+      if (!looksLikeName(l) || sidebarHeaders.includes(l.toLowerCase())) continue;
+      const score = handleScore(l);
+      if (score >= 0.5 && (!best || score > best.score)) best = { line: l, score };
+    }
+    if (best) nameCandidate = best.line;
+
+    if (nameCandidate && !/,\s*$/.test(nameCandidate)) {
       name = nameCandidate.replace(/[.\s]+$/, "").trim();
     }
     if (headlineLines.length > 0) {

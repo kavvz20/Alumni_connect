@@ -50,7 +50,7 @@ export const DEPARTMENTS = [
   },
   { name: "Mechanical Engineering", patterns: [/mechanical/i, /mechatronics/i, /automobile/i, /production/i] },
   { name: "Civil Engineering", patterns: [/civil/i] },
-  { name: "Chemical Engineering", patterns: [/chemical engineering/i] },
+  { name: "Chemical Engineering", patterns: [/chemical engineering/i, /\bchemical\b/i] },
   { name: "Biotechnology", patterns: [/biotech/i, /biomedical/i] },
   { name: "Mathematics", patterns: [/mathematic/i] },
   { name: "Physics", patterns: [/\bphysics\b/i] },
