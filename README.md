@@ -10,7 +10,7 @@
 ![Vite](https://img.shields.io/badge/Vite_8-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 
 <p align="center">
-  <b>A full-stack institutional web ecosystem designed to bridge the gap between students, alumni, and administrators through real-time communication, structured 1-on-1 mentorship, verified internal job referrals, and community engagement.</b>
+  <b>A full-stack institutional web ecosystem designed to bridge the gap between students, alumni, and administrators through real-time communication , structured 1-on-1 mentorship, verified internal job referrals, and community engagement.</b>
 </p>
 
 [Key Features](#-key-features) • [Tech Stack](#-tech-stack) • [Architecture](#-architecture) • [Getting Started](#-getting-started) • [Environment Variables](#-environment-variables) • [API Reference](#-api-reference) • [Role Capabilities](#-role-based-access-control-rbac)
