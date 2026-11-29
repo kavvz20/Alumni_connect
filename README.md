@@ -302,6 +302,8 @@ npm run dev
 
 ## 📡 API Reference Overview
 
+**Machine-readable spec (OpenAPI 3.1):** <https://alumni-connect-i8ux.onrender.com/api/v1/openapi.json>, also served at `/openapi.json` and by a local server at `http://localhost:8000/api/v1/openapi.json`. It covers all 57 operations, with request bodies, parameters, responses and which ones need a session (`Authorization: Bearer <token>`). `backend/tests/openapi.test.js` fails if the spec and the routes ever drift apart.
+
 ### Authentication (`/api/v1/auth`)
 - `POST /google` — `{ idToken, requestedRole }` → verify Google sign-in, link or create the account, return `{ user, token }`
 - `POST /login` — `{ email, password }` → `{ user, token }`

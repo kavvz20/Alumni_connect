@@ -13,6 +13,7 @@ import successStoryRouter from "./routes/success-story.routes.js";
 import userRouter from "./routes/user.routes.js";
 import verificationRouter from "./routes/verification.routes.js";
 import linkedinRouter from "./routes/linkedin.routes.js";
+import { openApiDocument } from "./docs/openapi.js";
 
 const app = express();
 
@@ -56,6 +57,11 @@ app.get("/", (req, res) => {
 
 app.get("/api/v1/health", (req, res) => {
   res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
+});
+
+// Machine-readable API description (OpenAPI 3.1), for API clients and automated testing
+app.get(["/api/v1/openapi.json", "/openapi.json"], (req, res) => {
+  res.status(200).json(openApiDocument);
 });
 
 // Fallback JSON 404 handler for undefined routes
